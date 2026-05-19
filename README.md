@@ -16,8 +16,6 @@ The final customer segments help businesses:
 
 ## Technologies Used:
 
-Only the technologies directly used in the implementation:
-
 - Python
 - PySpark
 - PySpark MLlib
@@ -54,7 +52,7 @@ Data Visualization
 (Visualizing customer behavior using Seaborn bar plots)
 ```
 
-### Step 1 — Data Cleaning:
+## Step 1 — Data Cleaning:
 
 The raw e-commerce transaction dataset contains:
 
@@ -74,7 +72,7 @@ The raw e-commerce transaction dataset contains:
 **Example:**
 `df = df.filter(col("CustomerID").isNotNull())`
 
-### Step 2 — RFM Feature Engineering:
+## Step 2 — RFM Feature Engineering:
 
 **RFM** stands for:
 
@@ -105,34 +103,34 @@ Calculated total number of purchases made by customer.
 
 **Example:**
 
-````df_freq = df.groupBy("CustomerID") \
-            .agg(count("InvoiceDate").alias("frequency"))```
+`df_freq = df.groupBy("CustomerID") \
+            .agg(count("InvoiceDate").alias("frequency"))`
 
 #### Monetary Value Calculation:
 Calculated total spending amount per customer.
 
 **Example:**
-```df_total_amt = df.withColumn(
+`df_total_amt = df.withColumn(
     "total_amount",
     col("Quantity") * col("UnitPrice")
 )
 
 df_monetary = df_total_amt.groupBy("CustomerID") \
-    .agg(sum("total_amount").alias("monetary_value"))```
+    .agg(sum("total_amount").alias("monetary_value"))`
 
-### Step 3 — Feature Vectorization:
+## Step 3 — Feature Vectorization:
 
 Machine Learning algorithms require numerical vectors.
 
 Used `VectorAssembler` to combine RFM features:
-```assemble = VectorAssembler(
+`assemble = VectorAssembler(
     inputCols=["recency","frequency","monetary_value"],
     outputCol="features"
-)```
+)`
 
 Generated: `[recency, frequency, monetary_value]`
 
-### Step 4 — Feature Standardization:
+## Step 4 — Feature Standardization:
 Since RFM values have different scales:
 - Recency → small values
 - Frequency → medium values
@@ -141,19 +139,19 @@ Since RFM values have different scales:
 
 Used `StandardScaler` to normalize data.
 **Example:**
-```scale = StandardScaler(
+`scale = StandardScaler(
     inputCol="features",
     outputCol="standardized"
-)```
+)`
 This prevents high monetary values from dominating clustering.
 
-### Step 5 — KMeans Clustering:
+## Step 5 — KMeans Clustering:
 Used KMeans algorithm to group customers with similar behavior patterns.
 **Example:**
-```KMeans_algo = KMeans(
+`KMeans_algo = KMeans(
     featuresCol="standardized",
     k=4
-)```
+)`
 
 #### How KMeans Works:
 1. Randomly initializes centroids
@@ -161,7 +159,7 @@ Used KMeans algorithm to group customers with similar behavior patterns.
 3. Updates centroid positions
 4. Repeats until clusters stabilize
 
-### Step 6 — Finding Optimal Number of Clusters:
+## Step 6 — Finding Optimal Number of Clusters:
 Used **Elbow Method** to determine best **K** value.
 
 **Training Cost**
@@ -178,18 +176,18 @@ Used Matplotlib to plot:
 
 The elbow point helped identify: `K = 4` as optimal cluster count.
 
-### Step 7 — Cluster Prediction:
+## Step 7 — Cluster Prediction:
 Applied trained KMeans model: `preds = KMeans_model.transform(data_scale_output)`
 
 Spark automatically created: `prediction` column representing cluster IDs.
 
-### Step 8 — Cluster Analysis:
+## Step 8 — Cluster Analysis:
 Calculated average **RFM** metrics for each cluster:
-```preds.groupBy("prediction").avg(
+`preds.groupBy("prediction").avg(
     "recency",
     "frequency",
     "monetary_value"
-)```
+)`
 
 #### Cluster Insights:
 | Example Cluster | Customer Type |
@@ -219,21 +217,21 @@ Calculated average **RFM** metrics for each cluster:
 - Reactivation campaigns
 - Discount offers
 
-### Step 9 — Data Visualization:
+## Step 9 — Data Visualization:
 Used **Seaborn** bar plots to visualize cluster behavior.
 **Example:**
-```sns.barplot(
+`sns.barplot(
     x='prediction',
     y='avg(recency)',
     data=avg_df
-)```
+)`
 
 Generated plots for:
 - Recency
 - Frequency
 - Monetary Value
 
-#### Visualization Insights:
+## Visualization Insights:
 **Recency Plot:**
 - lower bars → active customers
 - higher bars → inactive customers
@@ -246,7 +244,7 @@ Generated plots for:
 - higher bars → high-value customers
 - lower bars → low-value customers
 
-#### Key Learnings:
+## Key Learnings:
 - PySpark DataFrame transformations
 - Window Functions
 - Feature Engineering
@@ -259,22 +257,20 @@ Generated plots for:
 - Distributed Processing Optimization
 - Seaborn Visualization
 
-#### Visualizations:
-**Elbow Curve:**
-![Elbow Curve](images/elbow_curve.png)
+## Visualizations:
+**Elbow Curve:** ![Elbow Curve](images/elbow_curve.png)
 
 **Recency by Cluster:**
-![Recency Plot](images/recency_plot.png)
+![Recency Plot](images/recency.png)
 
 **Frequency by Cluster:**
-![Frequency Plot](images/frequency_plot.png)
+![Frequency Plot](images/frequency.png)
 
 **Monetary Value by Cluster:**
-![Monetary Plot](images/monetary_plot.png)
+![Monetary Plot](images/monetary_value.png)
 
-#### Repository Structure Section:
-````
-
+## Repository Structure Section:
+```
 customer-segmentation-rfm-pyspark/
 │
 ├── data/
@@ -287,7 +283,7 @@ customer-segmentation-rfm-pyspark/
 
 ```
 
-#### Dataset Section:
+## Dataset Section:
 The project uses an e-commerce retail transaction dataset containing:
 - Invoice information
 - Product purchases
@@ -296,21 +292,21 @@ The project uses an e-commerce retail transaction dataset containing:
 - Customer IDs
 - Transaction timestamps
 
-#### Optimization Techniques:
+## Optimization Techniques:
 
 Aggregation was performed in Spark before converting data to Pandas using `toPandas()`.
 
 This prevents excessive memory usage on the driver node and improves scalability for large datasets.
 
-#### Environment
+## Environment
 
 This project was developed using:
 - Databricks Community Free Edition
 - PySpark MLlib
 
-#### Conclusion:
+## Conclusion:
 
 This project demonstrates how **PySpark** and **Machine Learning** can be combined to perform scalable customer segmentation on large e-commerce datasets.
 
 Using **RFM analysis** and **KMeans clustering**, businesses can better understand customer behavior and build targeted marketing strategies to improve engagement, retention, and revenue.
-```
+
