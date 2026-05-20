@@ -103,20 +103,16 @@ Calculated total number of purchases made by customer.
 
 **Example:**
 
-`df_freq = df.groupBy("CustomerID") \
-            .agg(count("InvoiceDate").alias("frequency"))`
+`df_freq = df.groupBy("CustomerID").agg(count("InvoiceDate").alias("frequency"))`
 
 #### Monetary Value Calculation:
 Calculated total spending amount per customer.
 
 **Example:**
-`df_total_amt = df.withColumn(
-    "total_amount",
-    col("Quantity") * col("UnitPrice")
-)
 
-df_monetary = df_total_amt.groupBy("CustomerID") \
-    .agg(sum("total_amount").alias("monetary_value"))`
+`df_total_amt = df.withColumn("total_amount", col("Quantity").cast("double") * col("UnitPrice").cast("double"))`
+
+`df_monetary = df_total_amt.groupBy("CustomerID").agg(sum("total_amount").alias("monetary_value"))`
 
 ## Step 3 — Feature Vectorization:
 
@@ -138,15 +134,18 @@ Since RFM values have different scales:
 
 
 Used `StandardScaler` to normalize data.
+
 **Example:**
 `scale = StandardScaler(
     inputCol="features",
     outputCol="standardized"
 )`
+
 This prevents high monetary values from dominating clustering.
 
 ## Step 5 — KMeans Clustering:
 Used KMeans algorithm to group customers with similar behavior patterns.
+
 **Example:**
 `KMeans_algo = KMeans(
     featuresCol="standardized",
@@ -162,8 +161,9 @@ Used KMeans algorithm to group customers with similar behavior patterns.
 ## Step 6 — Finding Optimal Number of Clusters:
 Used **Elbow Method** to determine best **K** value.
 
-**Training Cost**
-__Clustering cost represents:distance between customers and cluster centroids__
+**Training Cost/Clustering cost**
+
+_Clustering cost represents: How far customers are from their assigned cluster center (centroid)._
 
 Lower cost:✅ better clustering
 
@@ -219,6 +219,7 @@ Calculated average **RFM** metrics for each cluster:
 
 ## Step 9 — Data Visualization:
 Used **Seaborn** bar plots to visualize cluster behavior.
+
 **Example:**
 `sns.barplot(
     x='prediction',
@@ -226,7 +227,7 @@ Used **Seaborn** bar plots to visualize cluster behavior.
     data=avg_df
 )`
 
-Generated plots for:
+**Generated plots for:**
 - Recency
 - Frequency
 - Monetary Value
